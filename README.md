@@ -8,7 +8,7 @@ A learning and systems engineering project built on [GeeeekExplorer/nano-vllm](h
 2. Review [hardware requirements and setup](docs/environment-and-setup.md).
 3. Follow the [project plan](tasks/plan.md) and [task checklist](tasks/todo.md).
 
-Current status: architecture inspection and planning are complete. Inference has not been run, dependencies have not been locked, and there are no project benchmark results yet. The inspected upstream baseline is `bb823b3e06983d71485a8e1f23715ebd87d98ef8`.
+Current status: architecture inspection, planning and the first CPU scheduler/cache exercise are complete. Six CPU tests pass; see the [exercise and run instructions](docs/cpu-scheduler-lab.md). GPU inference has not been run, inference dependencies have not been locked, and there are no project inference benchmark results yet. The inspected upstream baseline is `bb823b3e06983d71485a8e1f23715ebd87d98ef8`.
 
 The next milestone is a reproducible single-GPU smoke run with Qwen3-0.6B on a compatible Linux/NVIDIA host. The inspected development laptop has AMD integrated graphics, so inference needs a separate compatible GPU host. After the smoke run, build and validate the benchmark suite before selecting an optimization.
 

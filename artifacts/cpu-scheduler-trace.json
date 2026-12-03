@@ -1,0 +1,217 @@
+{
+  "kind": "cpu_scheduler_metadata_exercise",
+  "model_inference": false,
+  "synthetic_tokens": true,
+  "performance_measurements": false,
+  "environment": {
+    "python": "3.10.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "2.2.6",
+    "xxhash": "3.5.0"
+  },
+  "config": {
+    "max_num_seqs": 2,
+    "max_num_batched_tokens": 256,
+    "kvcache_block_size": 256,
+    "num_kvcache_blocks": 10
+  },
+  "requests": [
+    {
+      "label": "A",
+      "prompt_tokens": 128,
+      "max_tokens": 3,
+      "prompt_token_id": 11,
+      "ignore_eos": true
+    },
+    {
+      "label": "B",
+      "prompt_tokens": 128,
+      "max_tokens": 5,
+      "prompt_token_id": 22,
+      "ignore_eos": true
+    },
+    {
+      "label": "C",
+      "prompt_tokens": 128,
+      "max_tokens": 2,
+      "prompt_token_id": 33,
+      "ignore_eos": true
+    }
+  ],
+  "source_sha256": {
+    "nanovllm/engine/scheduler.py": "1ac0f9c4a770e2c7bb7634fb0983e25408a18ce42e57d49c504659670b16d560",
+    "nanovllm/engine/sequence.py": "ab8ca6f1a287ee541a29f6c145d9a7cf5c9f0d598f9e74eae6f714b6f464aff8",
+    "nanovllm/engine/block_manager.py": "5cf5826673f93e94bb8b7fddef60cfc9063dbd18ee7f7171c3210fb471b3082f",
+    "nanovllm/sampling_params.py": "1487e7efc2fee55021fa13cc4c63a19dc3e546f7131acd338ed14b9bc0d9e148"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "waiting_before": [
+        "A",
+        "B",
+        "C"
+      ],
+      "running_before": [],
+      "phase": "prefill",
+      "selected": [
+        "A",
+        "B"
+      ],
+      "scheduled_tokens": {
+        "A": 128,
+        "B": 128
+      },
+      "waiting_after": [
+        "C"
+      ],
+      "running_after": [
+        "A",
+        "B"
+      ],
+      "completion_tokens": {
+        "A": 1,
+        "B": 1,
+        "C": 0
+      },
+      "free_blocks_after": 8
+    },
+    {
+      "step": 2,
+      "waiting_before": [
+        "C"
+      ],
+      "running_before": [
+        "A",
+        "B"
+      ],
+      "phase": "prefill",
+      "selected": [
+        "C"
+      ],
+      "scheduled_tokens": {
+        "C": 128
+      },
+      "waiting_after": [],
+      "running_after": [
+        "A",
+        "B",
+        "C"
+      ],
+      "completion_tokens": {
+        "A": 1,
+        "B": 1,
+        "C": 1
+      },
+      "free_blocks_after": 7
+    },
+    {
+      "step": 3,
+      "waiting_before": [],
+      "running_before": [
+        "A",
+        "B",
+        "C"
+      ],
+      "phase": "decode",
+      "selected": [
+        "A",
+        "B"
+      ],
+      "scheduled_tokens": {
+        "A": 1,
+        "B": 1
+      },
+      "waiting_after": [],
+      "running_after": [
+        "A",
+        "B",
+        "C"
+      ],
+      "completion_tokens": {
+        "A": 2,
+        "B": 2,
+        "C": 1
+      },
+      "free_blocks_after": 7
+    },
+    {
+      "step": 4,
+      "waiting_before": [],
+      "running_before": [
+        "A",
+        "B",
+        "C"
+      ],
+      "phase": "decode",
+      "selected": [
+        "A",
+        "B"
+      ],
+      "scheduled_tokens": {
+        "A": 1,
+        "B": 1
+      },
+      "waiting_after": [],
+      "running_after": [
+        "B",
+        "C"
+      ],
+      "completion_tokens": {
+        "A": 3,
+        "B": 3,
+        "C": 1
+      },
+      "free_blocks_after": 8
+    },
+    {
+      "step": 5,
+      "waiting_before": [],
+      "running_before": [
+        "B",
+        "C"
+      ],
+      "phase": "decode",
+      "selected": [
+        "B",
+        "C"
+      ],
+      "scheduled_tokens": {
+        "B": 1,
+        "C": 1
+      },
+      "waiting_after": [],
+      "running_after": [
+        "B"
+      ],
+      "completion_tokens": {
+        "A": 3,
+        "B": 4,
+        "C": 2
+      },
+      "free_blocks_after": 9
+    },
+    {
+      "step": 6,
+      "waiting_before": [],
+      "running_before": [
+        "B"
+      ],
+      "phase": "decode",
+      "selected": [
+        "B"
+      ],
+      "scheduled_tokens": {
+        "B": 1
+      },
+      "waiting_after": [],
+      "running_after": [],
+      "completion_tokens": {
+        "A": 3,
+        "B": 5,
+        "C": 2
+      },
+      "free_blocks_after": 10
+    }
+  ]
+}

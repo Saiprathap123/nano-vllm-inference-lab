@@ -2,9 +2,12 @@
 
 Status as of 2026-12-02. Subsequent phases are a plan, not authorization to bypass the user's current inspection-only scope.
 
+Update 2026-12-03: the user authorized execution of the CPU scheduler/cache exercise. This expands the initial scope to that exercise; GPU inference and the final engine improvement remain pending.
+
 - [x] Inspect upstream at a recorded commit, map all modules and request lifecycle.
 - [x] Document inference vocabulary, prerequisites, local hardware and viable model/GPU target.
 - [x] Create a staged plan and identify unknowns without changing core logic.
+- [x] Run the real CPU scheduler/cache logic with synthetic tokens; verify batching, chunking, admission capacity, shared references and preemption/resume with six tests. Save the trace and reproduction instructions.
 
 ## Task 1: Verify a GPU execution host
 
