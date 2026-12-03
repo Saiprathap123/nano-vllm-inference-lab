@@ -1,3 +1,21 @@
+# nano-vLLM Inference Lab
+
+A learning and systems engineering project built on [GeeeekExplorer/nano-vllm](https://github.com/GeeeekExplorer/nano-vllm). The goal is to understand the engine, establish a reproducible baseline, and implement one improvement supported by measurements. The upstream engine and MIT attribution are preserved below.
+
+## Start here
+
+1. Read the [architecture and request lifecycle](docs/architecture.md).
+2. Review [hardware requirements and setup](docs/environment-and-setup.md).
+3. Follow the [project plan](tasks/plan.md) and [task checklist](tasks/todo.md).
+
+Current status: architecture inspection and planning are complete. Inference has not been run, dependencies have not been locked, and there are no project benchmark results yet. The inspected upstream baseline is `bb823b3e06983d71485a8e1f23715ebd87d98ef8`.
+
+The next milestone is a reproducible single-GPU smoke run with Qwen3-0.6B on a compatible Linux/NVIDIA host. The inspected development laptop has AMD integrated graphics, so inference needs a separate compatible GPU host. After the smoke run, build and validate the benchmark suite before selecting an optimization.
+
+## Upstream project
+
+The following is the original project's documentation. Its performance figures describe upstream experiments, not results measured for this portfolio project.
+
 <p align="center">
 <img width="300" src="assets/logo.png">
 </p>
