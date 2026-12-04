@@ -14,6 +14,8 @@ The next milestone is a reproducible single-GPU smoke run with Qwen3-0.6B on a c
 
 ## Upstream project
 
+On `feature/t4-compatibility`, an experimental opt-in PyTorch attention backend and a [Colab T4 validation procedure](docs/colab-t4.md) are available. GPU validation is pending; this is compatibility work, not the selected systems optimization or an inference performance result.
+
 The following is the original project's documentation. Its performance figures describe upstream experiments, not results measured for this portfolio project.
 
 <p align="center">

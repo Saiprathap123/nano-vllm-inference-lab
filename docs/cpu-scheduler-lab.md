@@ -11,7 +11,7 @@ From the repository root in PowerShell:
 ```powershell
 python -m venv .venv-cpu
 .\.venv-cpu\Scripts\python.exe -m pip install -r requirements-cpu-lab.txt
-.\.venv-cpu\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv-cpu\Scripts\python.exe -m unittest discover -s tests -p test_cpu_scheduler_lab.py -v
 .\.venv-cpu\Scripts\python.exe -m tools.cpu_scheduler_lab --json artifacts/cpu-scheduler-trace.json
 .\.venv-cpu\Scripts\python.exe -m pip check
 ```

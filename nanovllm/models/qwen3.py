@@ -4,7 +4,7 @@ import torch.distributed as dist
 from transformers import Qwen3Config
 
 from nanovllm.layers.activation import SiluAndMul
-from nanovllm.layers.attention import Attention
+from nanovllm.layers.attention_backend import get_attention_class
 from nanovllm.layers.layernorm import RMSNorm
 from nanovllm.layers.linear import QKVParallelLinear, MergedColumnParallelLinear, RowParallelLinear
 from nanovllm.layers.rotary_embedding import get_rope
@@ -59,7 +59,7 @@ class Qwen3Attention(nn.Module):
             max_position=max_position,
             base=rope_theta,
         )
-        self.attn = Attention(
+        self.attn = get_attention_class()(
             self.num_heads,
             self.head_dim,
             self.scaling,

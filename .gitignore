@@ -132,6 +132,9 @@ celerybeat.pid
 .env
 .venv
 .venv-cpu/
+.venv-t4-tests/
+artifacts/*-source.zip
+artifacts/t4-smoke*.json
 env/
 venv/
 ENV/

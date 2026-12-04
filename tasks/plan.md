@@ -12,6 +12,8 @@ Keep upstream MIT attribution and repository identity. The portfolio contributio
 
 ## Sequence and decision gates
 
+Approved addition, 2026-12-03: implement [the T4 compatibility specification](../SPEC-t4-compatibility.md) on `feature/t4-compatibility` before GPU baseline work. In order: (1) independent attention/cache tests and an opt-in backend, (2) FP16/eager/single-GPU configuration guards and regression tests, (3) pinned Colab setup plus a smoke/reference validation entry point. Local verification uses recorded CPU PyTorch; actual T4 checks are explicitly pending until the user runs the supplied entry point. Scheduling policy remains unchanged. Compare this execution path only with itself in later performance experiments.
+
 1. **Learn the request path.** Read `Sequence`, `LLMEngine.add_request/step`, `Scheduler.schedule/postprocess`, then the model runner and attention. Follow one prompt through prefill, first output, decode and finish. Acceptance: explain the lifecycle and distinguish token IDs from computed KV positions. Existing architecture notes support this exercise.
 2. **Establish a viable execution host.** Current host has AMD integrated graphics; use a compatible Linux NVIDIA GPU host. Verify one-GPU CUDA/NCCL/BF16 visibility before resolving packages. No cloud resource is provisioned by this plan.
 3. **Pin and smoke-test the stack.** Create validated exact dependency/build pins and an immutable model revision. Reproduce a coherent eager-mode completion from a fresh environment. Record setup failures as evidence. Do not change scheduler/cache behavior to complete setup.

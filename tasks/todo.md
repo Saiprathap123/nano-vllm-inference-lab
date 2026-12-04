@@ -9,6 +9,12 @@ Update 2026-12-03: the user authorized execution of the CPU scheduler/cache exer
 - [x] Create a staged plan and identify unknowns without changing core logic.
 - [x] Run the real CPU scheduler/cache logic with synthetic tokens; verify batching, chunking, admission capacity, shared references and preemption/resume with six tests. Save the trace and reproduction instructions.
 
+## Approved T4 compatibility checkpoint (2026-12-04)
+
+- [x] Implement an opt-in PyTorch attention backend, explicit FP16/eager/single-GPU guards, and a Colab smoke/reference validation runner on `feature/t4-compatibility`.
+- [x] Exercise attention and tiny-model numerical comparisons on CPU; retain the original scheduler/cache tests. Document precision tolerances and local test limitations.
+- [ ] Execute the FP16 attention tests and pinned Qwen3-0.6B smoke/reference checks on the user's Colab T4. Save the resulting JSON before claiming GPU validation or collecting an inference baseline.
+
 ## Task 1: Verify a GPU execution host
 
 Dependencies: initial inspection. Scope: small; future files `docs/environment-and-setup.md`, an environment manifest.

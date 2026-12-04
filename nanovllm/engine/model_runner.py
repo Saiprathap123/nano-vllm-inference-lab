@@ -1,4 +1,5 @@
 import pickle
+from contextlib import nullcontext
 import torch
 import torch.distributed as dist
 from multiprocessing.synchronize import Event
@@ -10,6 +11,7 @@ from nanovllm.models.qwen3 import Qwen3ForCausalLM
 from nanovllm.layers.sampler import Sampler
 from nanovllm.utils.context import set_context, get_context, reset_context
 from nanovllm.utils.loader import load_model
+from nanovllm.layers.attention_backend import get_attention_backend
 
 
 class ModelRunner:
@@ -19,6 +21,7 @@ class ModelRunner:
         hf_config = config.hf_config
         self.block_size = config.kvcache_block_size
         self.enforce_eager = config.enforce_eager
+        self.attention_backend = get_attention_backend()
         self.world_size = config.tensor_parallel_size
         self.rank = rank
         self.event = event
@@ -212,11 +215,16 @@ class ModelRunner:
             return self.model.compute_logits(graph_vars["outputs"][:bs])
 
     def run(self, seqs: list[Sequence], is_prefill: bool) -> list[int]:
-        input_ids, positions = self.prepare_prefill(seqs) if is_prefill else self.prepare_decode(seqs)
-        temperatures = self.prepare_sample(seqs) if self.rank == 0 else None
-        logits = self.run_model(input_ids, positions, is_prefill)
-        token_ids = self.sampler(logits, temperatures).tolist() if self.rank == 0 else None
-        reset_context()
+        # enforce_eager disables CUDA graphs; force_eager also bypasses the
+        # torch.compile decorators used by layers and sampling on this path.
+        # https://docs.pytorch.org/docs/2.11/generated/torch.compiler.set_stance.html
+        stance = torch.compiler.set_stance('force_eager') if self.attention_backend == 'torch' else nullcontext()
+        with stance:
+            input_ids, positions = self.prepare_prefill(seqs) if is_prefill else self.prepare_decode(seqs)
+            temperatures = self.prepare_sample(seqs) if self.rank == 0 else None
+            logits = self.run_model(input_ids, positions, is_prefill)
+            token_ids = self.sampler(logits, temperatures).tolist() if self.rank == 0 else None
+            reset_context()
         return token_ids
 
     @torch.inference_mode()
