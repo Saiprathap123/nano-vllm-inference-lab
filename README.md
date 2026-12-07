@@ -1,84 +1,89 @@
 # nano-vLLM Inference Lab
 
-A learning and systems engineering project built on [GeeeekExplorer/nano-vllm](https://github.com/GeeeekExplorer/nano-vllm). The goal is to understand the engine, establish a reproducible baseline, and implement one improvement supported by measurements. The upstream engine and MIT attribution are preserved below.
+**LLM scheduling, KV-cache memory management, and latency-throughput experiments.**
 
-## Start here
+A systems engineering project maintained by [Saiprathap](https://github.com/Saiprathap123), built on [GeeeekExplorer/nano-vllm](https://github.com/GeeeekExplorer/nano-vllm). The project follows a request from prompt ingestion to token generation, builds reproducible experiments around scheduling and cache pressure, and aims to implement and evaluate one scheduler-level improvement.
 
-1. Read the [architecture and request lifecycle](docs/architecture.md).
-2. Review [hardware requirements and setup](docs/environment-and-setup.md).
-3. Follow the [project plan](tasks/plan.md) and [task checklist](tasks/todo.md).
+**Current stage:** CPU scheduler/cache experiments are runnable. An experimental T4 compatibility implementation has passed local tests on its feature branch. GPU model validation, the inference benchmark suite, and the scheduler optimization are still pending. There are no project GPU performance results yet.
 
-Current status: architecture inspection, planning and the first CPU scheduler/cache exercise are complete. Six CPU tests pass; see the [exercise and run instructions](docs/cpu-scheduler-lab.md). GPU inference has not been run, inference dependencies have not been locked, and there are no project inference benchmark results yet. The inspected upstream baseline is `bb823b3e06983d71485a8e1f23715ebd87d98ef8`.
+## Engineering question
 
-The next milestone is a reproducible single-GPU smoke run with Qwen3-0.6B on a compatible Linux/NVIDIA host. The inspected development laptop has AMD integrated graphics, so inference needs a separate compatible GPU host. After the smoke run, build and validate the benchmark suite before selecting an optimization.
+How do continuous batching and KV-cache pressure affect first-token latency, pauses between tokens, and aggregate throughput? Can a focused scheduler change improve a chosen latency metric without an unacceptable throughput cost?
 
-## Upstream project
+The optimization and its numerical success threshold will be selected after observing the baseline. A compatibility change that makes the engine run on available hardware is a separate prerequisite.
 
-The following is the original project's documentation. Its performance figures describe upstream experiments, not results measured for this portfolio project.
+## Project contributions and evidence
 
-<p align="center">
-<img width="300" src="assets/logo.png">
-</p>
+| Work | Evidence | Status |
+| --- | --- | --- |
+| Trace tokenization, prefill, decode, scheduling and GPU execution paths | [Architecture and lifecycle](docs/architecture.md), linked to source classes/functions | Documented from code; full GPU runtime trace pending |
+| Exercise continuous batching, chunked prefill, KV-block admission, sharing and preemption/resume | [CPU lab](docs/cpu-scheduler-lab.md), [six tests](tests/test_cpu_scheduler_lab.py), [observed trace](artifacts/cpu-scheduler-trace.json) | Executed on CPU using real scheduler/cache metadata and synthetic token IDs |
+| Add an opt-in T4 execution path with numerical attention and tiny-model reference checks | [T4 branch](https://github.com/Saiprathap123/nano-vllm-inference-lab/tree/feature/t4-compatibility), [validation procedure](https://github.com/Saiprathap123/nano-vllm-inference-lab/blob/feature/t4-compatibility/docs/colab-t4.md) | 18 local tests passed at commit `2327ac3`; Colab GPU validation pending |
+| Measure TTFT, ITL, end-to-end latency, throughput, concurrency, cache behavior and GPU memory | Planned benchmark driver and raw JSON/CSV artifacts | Not implemented or measured yet |
+| Analyze mixed workloads and increasing concurrency/cache pressure | Planned per-workload results and scheduler/cache traces | Pending GPU baseline |
+| Implement and evaluate one scheduler-level optimization | Planned candidate comparison, tests and identical before/after workloads | Not selected or implemented yet |
 
-<p align="center">
-<a href="https://trendshift.io/repositories/15323" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15323" alt="GeeeekExplorer%2Fnano-vllm | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-</p>
+The [delivery roadmap](docs/project-roadmap.md) maps each intended portfolio outcome to the evidence required to support it. Completed work and intended outcomes are kept distinct.
 
-# Nano-vLLM
+## Runtime path under study
 
-A lightweight vLLM implementation built from scratch.
-
-## Key Features
-
-* 🚀 **Fast offline inference** - Comparable inference speeds to vLLM
-* 📖 **Readable codebase** - Clean implementation in ~ 1,200 lines of Python code
-* ⚡ **Optimization Suite** - Prefix caching, Tensor Parallelism, Torch compilation, CUDA graph, etc.
-
-## Installation
-
-```bash
-pip install git+https://github.com/GeeeekExplorer/nano-vllm.git
+```mermaid
+flowchart LR
+    A[Prompt] --> B[Token IDs]
+    B --> C[Waiting queue]
+    C --> D[Scheduler and KV blocks]
+    D --> E[Prefill or decode]
+    E --> F[Model and GPU execution]
+    F --> G[Vocabulary logits and sampling]
+    G --> H[Append token]
+    H --> D
+    H --> I[Finish and release references]
 ```
 
-## Model Download
+The [architecture guide](docs/architecture.md) explains the components and the distinction between submitting a request, scheduling work, computing KV state, and generating output tokens.
 
-To download the model weights manually, use the following command:
-```bash
-huggingface-cli download --resume-download Qwen/Qwen3-0.6B \
-  --local-dir ~/huggingface/Qwen3-0.6B/ \
-  --local-dir-use-symlinks False
+## Run the CPU scheduler/cache lab
+
+Python 3.10-3.12; no model weights or GPU required. From the repository root in PowerShell:
+
+```powershell
+python -m venv .venv-cpu
+.\.venv-cpu\Scripts\python.exe -m pip install -r requirements-cpu-lab.txt
+.\.venv-cpu\Scripts\python.exe -m unittest discover -s tests -p test_cpu_scheduler_lab.py -v
+.\.venv-cpu\Scripts\python.exe -m tools.cpu_scheduler_lab
 ```
 
-## Quick Start
+The exercise runs the actual scheduler and block manager, supplies synthetic output IDs, and checks block ownership after each step. It does not compute model attention or produce inference timing results. See [the lab explanation](docs/cpu-scheduler-lab.md) for the six-step trace and boundary tests.
 
-See `example.py` for usage. The API mirrors vLLM's interface with minor differences in the `LLM.generate` method:
-```python
-from nanovllm import LLM, SamplingParams
-llm = LLM("/YOUR/MODEL/PATH", enforce_eager=True, tensor_parallel_size=1)
-sampling_params = SamplingParams(temperature=0.6, max_tokens=256)
-prompts = ["Hello, Nano-vLLM."]
-outputs = llm.generate(prompts, sampling_params)
-outputs[0]["text"]
-```
+## GPU execution status
 
-## Benchmark
+Free Colab T4 access has been confirmed by the user. The default upstream FlashAttention path is not assumed to work on that GPU. The separate [`feature/t4-compatibility`](https://github.com/Saiprathap123/nano-vllm-inference-lab/tree/feature/t4-compatibility) branch adds a PyTorch attention path with explicit FP16, eager and single-GPU requirements.
 
-See `bench.py` for benchmark.
+Follow [the branch's Colab instructions](https://github.com/Saiprathap123/nano-vllm-inference-lab/blob/feature/t4-compatibility/docs/colab-t4.md) to run the attention checks and a pinned Qwen3-0.6B smoke/reference comparison. A GPU result JSON has not yet been supplied. Local CPU test success does not establish T4 numerical correctness or speed.
 
-**Test Configuration:**
-- Hardware: RTX 4070 Laptop (8GB)
-- Model: Qwen3-0.6B
-- Total Requests: 256 sequences
-- Input Length: Randomly sampled between 100–1024 tokens
-- Output Length: Randomly sampled between 100–1024 tokens
+Future baseline and modified-engine comparisons must use the same validated backend, model revision, dtype, hardware and workloads. T4 fallback results will not be labeled as upstream FlashAttention results.
 
-**Performance Results:**
-| Inference Engine | Output Tokens | Time (s) | Throughput (tokens/s) |
-|----------------|-------------|----------|-----------------------|
-| vLLM           | 133,966     | 98.37    | 1361.84               |
-| Nano-vLLM      | 133,966     | 93.41    | 1434.13               |
+## Evaluation plan
 
+Workloads: single interactive request, concurrent short requests, concurrent long-prompt requests, shared prefixes, and mixed short/long requests. Long-context limits and KV-block capacity will be checked before load is increased.
 
-## Star History
+Measurements: submission-to-first-token time, inter-token gaps, submission-to-completion latency, labeled p50/p95 distributions, actual output tokens/sec and requests/sec, submitted/queued/running counts, cache reuse and preemption, and GPU allocated/reserved/device memory. Raw timestamps, counters and failures will be retained alongside aggregates.
 
-[![Star History Chart](https://api.star-history.com/svg?repos=GeeeekExplorer/nano-vllm&type=Date)](https://www.star-history.com/#GeeeekExplorer/nano-vllm&Date)
+The methodology will distinguish cold and warm cache state, startup and steady execution, and prompt/output length classes. A feature comparison will precede any scheduler policy change; negative results and regressions will be reported alongside improvements.
+
+## Repository guide
+
+| Location | Role |
+| --- | --- |
+| `nanovllm/` | Engine source inherited from nano-vLLM; compatibility changes are isolated on the T4 branch |
+| `tools/` | Project experiment and validation entry points |
+| `tests/` | Project scheduler/cache tests; numerical tests also available on the T4 branch |
+| `artifacts/` | Saved experiment evidence; the current CPU trace is not a GPU benchmark |
+| `docs/` | Architecture, environment notes, experiment explanations and delivery roadmap |
+| `tasks/` | Detailed implementation plan and completion checklist |
+
+## Upstream attribution
+
+The inference engine originates from [nano-vLLM by Xingkai Yu / GeeeekExplorer](https://github.com/GeeeekExplorer/nano-vllm), inspected at commit [`bb823b3`](https://github.com/GeeeekExplorer/nano-vllm/tree/bb823b3e06983d71485a8e1f23715ebd87d98ef8). Its MIT license and original history are retained; see [LICENSE](LICENSE). The upstream [usage guide and benchmark](https://github.com/GeeeekExplorer/nano-vllm/blob/bb823b3e06983d71485a8e1f23715ebd87d98ef8/README.md) describe the original project's experiments.
+
+This repository's contribution is the documented investigation, executable experiments, tests, compatibility work, and planned benchmark-driven scheduler extension. It does not claim authorship of the original inference engine.

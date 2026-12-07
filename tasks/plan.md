@@ -4,6 +4,8 @@ Date: 2026-12-02. Source requirements: the user's supplied portfolio-project bri
 
 ## Scope and current state
 
+Update 2026-12-07: the owner confirmed six portfolio outcomes covering full runtime study, scheduler/cache experiments, NVIDIA measurements, workload comparison, pressure analysis and one measured scheduler optimization. [The evidence roadmap](../docs/project-roadmap.md) maps those outcomes to current evidence and completion criteria. The current engineering priority remains T4 model validation followed by baseline measurement. Repository presentation is being updated independently of the experimental execution branch.
+
 The authorized first task is inspection, prerequisites, architecture/lifecycle explanation and an initial plan. It is complete with [architecture.md](../docs/architecture.md) and [environment-and-setup.md](../docs/environment-and-setup.md). All later work below is planned, not implemented. Core inference files and upstream examples/benchmark remain unchanged. No timings or optimization outcomes have been measured.
 
 Update 2026-12-03: the user authorized a CPU-side scheduler/cache exercise after the conceptual walkthrough. It is implemented and executed with six passing tests; see [the CPU lab](../docs/cpu-scheduler-lab.md). This supplements step 1 below without requiring a GPU. The GPU setup, inference baseline and optimization stages remain pending.
